@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/png" href="../../Downloads/Gemini_Generated_Image_94ffefaac4c57281.png" />
+  <link rel="apple-touch-icon" href="../../Downloads/Gemini_Generated_Image_94ffefaac4c57281.png" />
+  <title>Monthly Expense Tracker — Pasquale & Mena</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main App Wrapper -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20">
+    
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center shadow-sm overflow-hidden shrink-0">
+            <img
+              src="../../Downloads/Gemini_Generated_Image_94ffefaac4c57281.png"
+              alt="Monthly Expense Tracker Logo"
+              class="w-full h-full object-contain"
+              onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+            />
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="w-8 h-8 hidden" aria-hidden="true">
+              <defs>
+                <linearGradient id="logoGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#6366f1" />
+                  <stop offset="50%" stop-color="#0ea5e9" />
+                  <stop offset="100%" stop-color="#10b981" />
+                </linearGradient>
+              </defs>
+              <rect x="8" y="8" width="84" height="84" rx="22" fill="none" stroke="url(#logoGrad)" stroke-width="6" />
+              <rect x="22" y="62" width="10" height="16" rx="3" fill="url(#logoGrad)" />
+              <rect x="37" y="52" width="10" height="26" rx="3" fill="url(#logoGrad)" />
+              <rect x="52" y="40" width="10" height="38" rx="3" fill="url(#logoGrad)" />
+              <rect x="67" y="26" width="10" height="52" rx="3" fill="url(#logoGrad)" />
+              <path d="M24 54 Q45 48 72 22" fill="none" stroke="url(#logoGrad)" stroke-width="4" stroke-linecap="round" />
+              <circle cx="24" cy="54" r="4" fill="#6366f1" />
+              <circle cx="50" cy="42" r="4" fill="#0ea5e9" />
+              <circle cx="72" cy="22" r="4" fill="#10b981" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Monthly Expenses</h1>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Personal budget tracker — Pasquale &amp; Mena</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex flex-wrap md:flex-nowrap items-center gap-2 shrink-0">
+        <!-- Month & Year Picker -->
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <input type="month" id="budget-month" onchange="updateBudgetMonth(this.value)" class="bg-transparent text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer" title="Select month and year for this budget" />
+        </div>
+
+        <!-- View Mode Toggle -->
+        <div class="inline-flex rounded-xl bg-slate-200/70 dark:bg-slate-800/80 p-1">
+          <button id="view-all-btn" onclick="setViewMode('all')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">
+            My View
+          </button>
+          <button id="view-mena-btn" onclick="setViewMode('mena')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            Mena's View
+          </button>
+        </div>
+
+        <!-- Google Drive Settings & Status -->
+        <button onclick="openDriveSettingsModal()" id="drive-status-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-sm" title="Configure Google Drive sync">
+          <span id="drive-status-dot" class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600"></span>
+          <span class="hidden sm:inline">Drive</span>
+        </button>
+
+        <!-- Load from Google Drive -->
+        <button onclick="openDriveBrowserModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-sm" title="Load a monthly backup from your Google Drive folder">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+          </svg>
+          <span>Load Drive</span>
+        </button>
+
+        <!-- Import Backup (.json or .csv) -->
+        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-sm" title="Import local .json backup or .csv file">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span>Import Backup</span>
+          <input type="file" id="backup-import-input" accept=".json,.csv" class="hidden" onchange="handleFileImport(event)" />
+        </label>
+
+        <!-- Export Dropdown -->
+        <div class="relative" id="export-dropdown-wrapper">
+          <button onclick="toggleExportMenu(event)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-sm" aria-haspopup="true" aria-expanded="false" id="export-menu-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Export</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="export-menu" class="hidden absolute right-0 mt-1.5 w-56 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg shadow-slate-200/70 dark:shadow-black/50 py-1 z-40">
+            <button onclick="closeExportMenu(); saveBackupToDrive()" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-sky-50 dark:hover:bg-sky-500/10 hover:text-sky-700 dark:hover:text-sky-300 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-sky-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+              <div>
+                <div class="font-semibold">Save to Google Drive</div>
+                <div class="text-[10px] text-slate-400">One file per month (.json)</div>
+              </div>
+            </button>
+            <button onclick="closeExportMenu(); exportToJSON()" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-brand-50 dark:hover:bg-brand-500/10 hover:text-brand-700 dark:hover:text-brand-300 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+              </svg>
+              <div>
+                <div class="font-semibold">Save Backup (.json)</div>
+                <div class="text-[10px] text-slate-400">Download local file</div>
+              </div>
+            </button>
+            <button onclick="closeExportMenu(); exportToXLSX()" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <div>
+                <div class="font-semibold">Excel (.xlsx)</div>
+                <div class="text-[10px] text-slate-400">Google Sheets / Excel</div>
+              </div>
+            </button>
+            <button onclick="closeExportMenu(); exportToCSV()" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+              <div>
+                <div class="font-semibold">CSV (.csv)</div>
+                <div class="text-[10px] text-slate-400">Static spreadsheet template</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Copy Partner Summary -->
+        <button onclick="copyPartnerSummary()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-sm" title="Copy summary for Mena">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+          <span class="hidden sm:inline">Share with Mena</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-sm" aria-label="Toggle dark mode">
+          <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="theme-icon-moon" class="w-4 h-4 block dark:hidden text-slate-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Salary & Split Config Bar (Hidden in Mena's View) -->
+    <section id="salary-config-section" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 mb-6 shadow-md shadow-slate-200/60 dark:shadow-black/40 transition-shadow">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">My Net Salary (£)</label>
+          <input type="number" id="my-salary" step="50" min="0" value="4612" oninput="updateSalaries()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Mena's Net Salary (£)</label>
+          <input type="number" id="partner-salary" step="50" min="0" value="1313" oninput="updateSalaries()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div class="md:col-span-2">
+          <div class="flex items-center justify-between text-xs font-medium mb-1.5">
+            <span class="text-slate-600 dark:text-slate-300">Salary Ratio Split (Common Expenses)</span>
+            <span id="split-badge" class="text-brand-600 dark:text-brand-400 font-semibold tabular-nums">You 77.8% / Mena 22.2%</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
+            <div id="split-bar-me" class="h-full bg-brand-600 transition-all duration-300" style="width: 77.8%"></div>
+            <div id="split-bar-mena" class="h-full bg-emerald-500 transition-all duration-300" style="width: 22.2%"></div>
+          </div>
+          <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+            <span id="split-me-label">Your share: 77.8%</span>
+            <span id="split-mena-label">Mena's share: 22.2%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Summary KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div id="card-total-planned" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-md shadow-slate-200/60 dark:shadow-black/40 hover:shadow-lg hover:shadow-slate-200/80 dark:hover:shadow-black/60 transition-all duration-200">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">My Total Planned</span>
+          <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 text-xs font-bold">£</span>
+        </div>
+        <div id="kpi-my-planned" class="text-2xl font-bold tabular-nums">£0.00</div>
+        <p id="kpi-my-planned-sub" class="text-xs text-slate-400 mt-1">Personal + My share of common</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-md shadow-slate-200/60 dark:shadow-black/40 hover:shadow-lg hover:shadow-slate-200/80 dark:hover:shadow-black/60 transition-all duration-200">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Actual Cost Paid</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400" id="kpi-paid-pct">0%</span>
+        </div>
+        <div id="kpi-actual-paid" class="text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">£0.00</div>
+        <p id="kpi-left-to-pay" class="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">Left to pay: £0.00</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-md shadow-slate-200/60 dark:shadow-black/40 hover:shadow-lg hover:shadow-slate-200/80 dark:hover:shadow-black/60 transition-all duration-200">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Mena's Part (Common)</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400" id="kpi-mena-pct-badge">22.2%</span>
+        </div>
+        <div id="kpi-mena-total" class="text-2xl font-bold tabular-nums text-brand-600 dark:text-brand-400">£0.00</div>
+        <p id="kpi-mena-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">From common bills</p>
+      </div>
+
+      <div id="card-saving-projection" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-md shadow-slate-200/60 dark:shadow-black/40 hover:shadow-lg hover:shadow-slate-200/80 dark:hover:shadow-black/60 transition-all duration-200">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Saving Projection</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400" id="kpi-savings-rate">0%</span>
+        </div>
+        <div id="kpi-savings" class="text-2xl font-bold tabular-nums">£0.00</div>
+        <p id="kpi-savings-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Net salary minus your share</p>
+      </div>
+    </section>
+
+    <!-- Main Content Grid: Expenses Table + Category Breakdown -->
+    <div id="main-content-grid" class="grid grid-cols-1 xl:grid-cols-4 gap-6">
+      
+      <!-- Left: Expenses Table & Quick Add -->
+      <div id="expenses-main-col" class="xl:col-span-3 space-y-4">
+        
+        <!-- Toolbar: Filter & Add -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-category" onchange="render()" class="px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="ALL">All Categories</option>
+              <option value="Housing">Housing</option>
+              <option value="Transport">Transport</option>
+              <option value="Food">Food</option>
+              <option value="Taxes">Taxes</option>
+              <option value="Savings or Investments">Savings or Investments</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Loans">Loans</option>
+              <option value="Personal Care">Personal Care</option>
+            </select>
+
+            <select id="filter-status" onchange="render()" class="px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="ALL">All Statuses</option>
+              <option value="PAID">Paid / Moved</option>
+              <option value="PENDING">Left to Pay</option>
+            </select>
+
+            <button id="toggle-edit-order-btn" onclick="toggleEditOrderMode()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-sm" title="Toggle reorder mode for categories and expenses">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+              </svg>
+              <span>Edit Order</span>
+            </button>
+
+            <button onclick="openResetActualsModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors shadow-sm" title="Clear all actual cost values to start a fresh month">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Reset Actuals</span>
+            </button>
+
+            <button id="toggle-analytics-btn" onclick="toggleAnalyticsOverview()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-sm" title="Toggle analytics overview sidebar">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              <span id="toggle-analytics-label">Hide Analytics</span>
+            </button>
+          </div>
+
+          <button onclick="openAddModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white transition-colors shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Add Expense</span>
+          </button>
+        </div>
+
+        <!-- Expenses Table Card -->
+        <div id="expenses-tables-container" class="space-y-4">
+          <div id="single-table-card" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-md shadow-slate-200/60 dark:shadow-black/40 overflow-hidden transition-shadow">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <th class="py-3 px-4">Expense</th>
+                    <th class="py-3 px-3">Category</th>
+                    <th id="th-installments" class="py-3 px-3 text-center">Installments</th>
+                    <th class="py-3 px-3 text-right">Planned (£)</th>
+                    <th class="py-3 px-3 text-right">Mena's Part</th>
+                    <th class="py-3 px-3 text-right" id="th-my-share">My Share</th>
+                    <th class="py-3 px-3 text-right">Actual Cost</th>
+                    <th class="py-3 px-3 text-center">Status</th>
+                    <th class="py-3 px-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="expenses-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="category-tables-wrapper" class="space-y-4 hidden"></div>
+          
+          <div id="empty-state" class="hidden py-12 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-md shadow-slate-200/60 dark:shadow-black/40">
+            <p class="text-sm text-slate-500 dark:text-slate-400">No expenses match your filters.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Category Breakdown -->
+      <aside id="analytics-sidebar" class="space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-md shadow-slate-200/60 dark:shadow-black/40">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-semibold">By Category</h2>
+            <span id="category-breakdown-total" class="text-[11px] font-semibold tabular-nums text-slate-500 dark:text-slate-400">£0.00</span>
+          </div>
+          <div class="grid grid-cols-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 p-1 mb-4 text-[11px] font-medium">
+            <button id="analytics-scope-total" onclick="setAnalyticsScope('total')" class="py-1 rounded-lg transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+              Total
+            </button>
+            <button id="analytics-scope-me" onclick="setAnalyticsScope('me')" class="py-1 rounded-lg transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">
+              My Share
+            </button>
+            <button id="analytics-scope-mena" onclick="setAnalyticsScope('mena')" class="py-1 rounded-lg transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+              Mena
+            </button>
+          </div>
+          <div id="category-breakdown" class="space-y-3"></div>
+        </div>
+
+        <div class="bg-brand-50 dark:bg-brand-500/10 border border-brand-100 dark:border-brand-500/20 rounded-2xl p-4 text-xs text-brand-900 dark:text-brand-200 space-y-1.5 shadow-md shadow-brand-200/40 dark:shadow-black/30">
+          <p class="font-semibold">Google Drive Sync</p>
+          <p id="drive-sync-tip-text" class="text-brand-700 dark:text-brand-300/90 leading-relaxed">
+            Click <strong>Drive</strong> in the header to enter your Client ID &amp; shared Folder ID. Use <strong>Export &rarr; Save to Google Drive</strong> to save each month as its own file.
+          </p>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <!-- Add / Edit Expense Modal -->
+  <div id="expense-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+        <h3 id="modal-title" class="text-base font-semibold">Add New Expense</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="expense-form" onsubmit="saveExpense(event)" class="p-5 space-y-4">
+        <input type="hidden" id="edit-id" />
+        
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Description</label>
+          <input type="text" id="exp-name" required placeholder="e.g., Council Tax, Netflix, Groceries" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Category</label>
+            <select id="exp-category" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="Housing">Housing</option>
+              <option value="Transport">Transport</option>
+              <option value="Food">Food</option>
+              <option value="Taxes">Taxes</option>
+              <option value="Savings or Investments">Savings or Investments</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Loans">Loans</option>
+              <option value="Personal Care">Personal Care</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Planned Total (£)</label>
+            <input type="number" id="exp-planned" step="0.01" min="0" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Expense Type</label>
+            <select id="exp-type" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="common">Common (Split with Mena)</option>
+              <option value="personal">Personal (100% Mine)</option>
+              <option value="mena_only">Mena Only (100% Mena)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Actual Cost Paid (£)</label>
+            <input type="number" id="exp-actual" step="0.01" min="0" placeholder="Optional" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2.5 cursor-pointer select-none pt-1">
+          <input type="checkbox" id="exp-revolut" class="w-4 h-4 rounded border-slate-300 dark:border-slate-700 text-brand-600 focus:ring-brand-500" />
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
+            <span>Show Revolut icon</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-3.5 h-3.5 text-slate-900 dark:text-white" fill="currentColor" aria-hidden="true">
+              <path d="M20.9133 6.9566C20.9133 3.1208 17.7898 0 13.9503 0H2.424v3.8605h10.9782c1.7376 0 3.177 1.3651 3.2087 3.043.016.84-.2994 1.633-.8878 2.2324-.5886.5998-1.375.9303-2.2144.9303H9.2322c-.2756 0-.4992.224-.4992.5v3.4084c0 .1066.0338.2094.0972.2943l6.9765 9.3352c.1342.1795.3484.2862.573.2862h4.2449c.181 0 .3412-.1002.4221-.262.081-.1617.063-.3547-.046-.4985l-6.1103-8.0436c3.4184-.3878 6.0229-3.3264 6.0229-6.8548v-.005zM2.424 10.0663h3.9553v13.824H2.424v-13.824z"/>
+            </svg>
+          </span>
+        </label>
+
+        <div class="pt-1 border-t border-slate-100 dark:border-slate-800/80">
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Installment Tracker <span class="text-[10px] opacity-75">(Optional — great for Loans)</span></label>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <input type="number" id="exp-inst-current" min="0" step="1" placeholder="Current (e.g. 5)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <input type="number" id="exp-inst-total" min="1" step="1" placeholder="Total (e.g. 24)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm">Save Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reset Actuals Confirmation Modal -->
+  <div id="reset-actuals-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-sm shadow-xl overflow-hidden">
+      <div class="p-5 space-y-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-semibold">Reset Actual Costs?</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Clear every expense's actual cost to start a fresh month.</p>
+          </div>
+        </div>
+        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+          All your planned amounts, categories, salaries, and installment counts will be kept as your template.
+        </p>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeResetActualsModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="button" onclick="confirmResetActuals()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm">Reset All</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Drive Settings Modal -->
+  <div id="drive-settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+          </svg>
+          <h3 class="text-base font-semibold">Google Drive Sync Settings</h3>
+        </div>
+        <button onclick="closeDriveSettingsModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          Access is strictly limited to your dedicated folder using OAuth scope <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px]">drive.file</code>. Keys are saved only in your browser's <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px]">localStorage</code>.
+        </p>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Google OAuth Client ID</label>
+          <input type="text" id="drive-client-id" placeholder="xxxxx.apps.googleusercontent.com" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Shared Drive Folder ID</label>
+          <input type="text" id="drive-folder-id" placeholder="Copy from your Drive folder URL" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <p class="text-[11px] text-slate-400 mt-1">All reads and writes are locked exclusively to this folder.</p>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+          <span id="drive-conn-label" class="text-xs font-medium text-slate-500 dark:text-slate-400">Not connected</span>
+          <div class="flex items-center gap-2">
+            <button type="button" id="drive-disconnect-btn" onclick="disconnectGoogleDrive()" class="hidden px-3 py-1.5 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40">Disconnect</button>
+            <button type="button" onclick="saveDriveSettingsAndConnect()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm">Save &amp; Connect</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Drive Folder Browser Modal -->
+  <div id="drive-browser-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+        <div>
+          <h3 class="text-base font-semibold">Load from Google Drive</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Monthly backups in your shared folder</p>
+        </div>
+        <button onclick="closeDriveBrowserModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div id="drive-file-list" class="max-h-72 overflow-y-auto space-y-2">
+          <p class="text-xs text-slate-400 text-center py-6">Loading backups...</p>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" onclick="refreshDriveFileList()" class="text-xs font-medium text-sky-600 dark:text-sky-400 hover:underline">Refresh list</button>
+          <button type="button" onclick="closeDriveBrowserModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca'
+            }
+          }
+        }
+      }
+    };
+
+    const STORAGE_KEY = 'monthly_expense_tracker_v4';
+    const DRIVE_CONFIG_KEY = 'monthly_expense_tracker_drive_cfg';
+    const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+
+    // In-memory Google OAuth access token (never stored in localStorage)
+    let driveAccessToken = null;
+    let driveTokenClient = null;
+    let driveLastSynced = null;
+
+    const DEFAULT_CATEGORY_ORDER = [
+      'Housing',
+      'Transport',
+      'Food',
+      'Taxes',
+      'Savings or Investments',
+      'Entertainment',
+      'Loans',
+      'Personal Care',
+      'Other'
+    ];
+
+    const CATEGORY_COLORS = {
+      'Housing': { bg: 'bg-indigo-100/80 dark:bg-indigo-950/60', text: 'text-indigo-800 dark:text-indigo-300', bar: 'bg-indigo-500' },
+      'Transport': { bg: 'bg-amber-100/80 dark:bg-amber-950/60', text: 'text-amber-800 dark:text-amber-300', bar: 'bg-amber-500' },
+      'Food': { bg: 'bg-emerald-100/80 dark:bg-emerald-950/60', text: 'text-emerald-800 dark:text-emerald-300', bar: 'bg-emerald-500' },
+      'Taxes': { bg: 'bg-rose-100/80 dark:bg-rose-950/60', text: 'text-rose-800 dark:text-rose-300', bar: 'bg-rose-500' },
+      'Savings or Investments': { bg: 'bg-teal-100/80 dark:bg-teal-950/60', text: 'text-teal-800 dark:text-teal-300', bar: 'bg-teal-500' },
+      'Entertainment': { bg: 'bg-purple-100/80 dark:bg-purple-950/60', text: 'text-purple-800 dark:text-purple-300', bar: 'bg-purple-500' },
+      'Loans': { bg: 'bg-sky-100/80 dark:bg-sky-950/60', text: 'text-sky-800 dark:text-sky-300', bar: 'bg-sky-500' },
+      'Personal Care': { bg: 'bg-pink-100/80 dark:bg-pink-950/60', text: 'text-pink-800 dark:text-pink-300', bar: 'bg-pink-500' },
+      'Other': { bg: 'bg-slate-100 dark:bg-slate-800', text: 'text-slate-700 dark:text-slate-300', bar: 'bg-slate-400' }
+    };
+
+    const DEFAULT_EXPENSES = [
+      { id: '1', name: 'Rent', category: 'Housing', type: 'common', planned: 2055, actual: 2055 },
+      { id: '2', name: 'Vodafone broadband', category: 'Housing', type: 'common', planned: 20, actual: 0 },
+      { id: '3', name: 'Fuse Energy (25£ on Revolut)', category: 'Housing', type: 'common', planned: 140, actual: 50 },
+      { id: '4', name: 'ThamesWater (revolut)', category: 'Housing', type: 'common', planned: 90, actual: 90 },
+      { id: '5', name: 'Scooter maintainance (revolut)', category: 'Transport', type: 'personal', planned: 100, actual: 100 },
+      { id: '6', name: 'Insurance (revolut)', category: 'Transport', type: 'personal', planned: 60, actual: 60 },
+      { id: '7', name: 'Fuel (electricity moto) (revolut)', category: 'Transport', type: 'personal', planned: 20, actual: 20 },
+      { id: '8', name: 'Food & House supp.', category: 'Food', type: 'common', planned: 750, actual: 0 },
+      { id: '9', name: 'Work meal', category: 'Food', type: 'personal', planned: 50, actual: 0 },
+      { id: '10', name: 'Dining out', category: 'Food', type: 'common', planned: 200, actual: 200 },
+      { id: '11', name: 'Council tax', category: 'Taxes', type: 'common', planned: 261, actual: 0 },
+      { id: '12', name: 'Flights and traveling', category: 'Savings or Investments', type: 'common', planned: 200, actual: 200 },
+      { id: '13', name: 'Future health (yearly October - Revolut)', category: 'Entertainment', type: 'common', planned: 9, actual: 9 },
+      { id: '14', name: 'Amazon prime (suspended as it is on Mena)', category: 'Entertainment', type: 'personal', planned: 0, actual: 0 },
+      { id: '15', name: 'AppleCare+ - MacBookAir M5 (yearly 16/Mar - Revolut)', category: 'Entertainment', type: 'personal', planned: 7, actual: 7 },
+      { id: '16', name: 'Amazon', category: 'Entertainment', type: 'common', planned: 100, actual: 100 },
+      { id: '17', name: 'Revolut', category: 'Entertainment', type: 'common', planned: 17, actual: 0 },
+      { id: '18', name: 'Spusu mobile', category: 'Entertainment', type: 'personal', planned: 8, actual: 0 },
+      { id: '19', name: 'Specsavers contact lenses', category: 'Entertainment', type: 'personal', planned: 26, actual: 26 },
+      { id: '20', name: 'Google storage + Gemini Pro', category: 'Entertainment', type: 'common', planned: 19, actual: 0 },
+      { id: '21', name: 'Claude code', category: 'Entertainment', type: 'common', planned: 18, actual: 0 },
+      { id: '22', name: 'Crunchyroll', category: 'Entertainment', type: 'personal', planned: 6, actual: 0 },
+      { id: '23', name: 'Giff-Gaff (Mena)', category: 'Entertainment', type: 'mena_only', planned: 10, actual: 0 },
+      { id: '24', name: 'Pret-a-manger subscription', category: 'Entertainment', type: 'common', planned: 5, actual: 0 },
+      { id: '25', name: 'Hp instant ink', category: 'Entertainment', type: 'common', planned: 5, actual: 0 },
+      { id: '26', name: 'Mattress', category: 'Loans', type: 'common', planned: 79, actual: 0, installmentCurrent: 1, installmentTotal: 24 },
+      { id: '27', name: 'Apple MacBook Air M5', category: 'Loans', type: 'personal', planned: 57, actual: 57, installmentCurrent: 1, installmentTotal: 12 },
+      { id: '28', name: "Azzurra's mattress", category: 'Loans', type: 'common', planned: 46, actual: 0, installmentCurrent: 1, installmentTotal: 24 },
+      { id: '29', name: 'Mattresses deposit conto Mena', category: 'Loans', type: 'common', planned: 42, actual: 0, installmentCurrent: 1, installmentTotal: 24 },
+      { id: '30', name: "Azzurra's Childcare", category: 'Personal Care', type: 'common', planned: 235, actual: 235 },
+      { id: '31', name: "Azzurra's pot", category: 'Personal Care', type: 'personal', planned: 100, actual: 100 },
+      { id: '32', name: 'Clothing', category: 'Personal Care', type: 'common', planned: 200, actual: 200 }
+    ];
+
+    let state = {
+      mySalary: 4612,
+      partnerSalary: 1313,
+      budgetMonth: '2026-12',
+      expenses: DEFAULT_EXPENSES,
+      categoryOrder: DEFAULT_CATEGORY_ORDER,
+      theme: 'light'
+    };
+
+    let viewMode = 'all';
+    let analyticsScope = 'me';
+    let showAnalytics = true;
+    let isEditOrderMode = false;
+    let draggedCategory = null;
+    let draggedExpenseId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            expenses: Array.isArray(parsed.expenses) && parsed.expenses.length > 0 ? parsed.expenses : DEFAULT_EXPENSES,
+            categoryOrder: Array.isArray(parsed.categoryOrder) && parsed.categoryOrder.length > 0 ? parsed.categoryOrder : DEFAULT_CATEGORY_ORDER
+          };
+        } else {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+    }
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    function getDriveConfig() {
+      try {
+        return JSON.parse(localStorage.getItem(DRIVE_CONFIG_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveDriveConfig(clientId, folderId) {
+      localStorage.setItem(DRIVE_CONFIG_KEY, JSON.stringify({
+        clientId: clientId.trim(),
+        folderId: folderId.trim()
+      }));
+    }
+
+    function updateDriveStatusUI() {
+      const dot = document.getElementById('drive-status-dot');
+      const label = document.getElementById('drive-conn-label');
+      const disconnectBtn = document.getElementById('drive-disconnect-btn');
+      const tip = document.getElementById('drive-sync-tip-text');
+      const connected = Boolean(driveAccessToken);
+
+      if (dot) {
+        dot.className = connected
+          ? 'w-2 h-2 rounded-full bg-emerald-500'
+          : 'w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600';
+      }
+      if (label) {
+        label.textContent = connected
+          ? (driveLastSynced ? `Connected · Synced ${driveLastSynced}` : 'Connected')
+          : 'Not connected';
+        label.className = connected
+          ? 'text-xs font-medium text-emerald-600 dark:text-emerald-400'
+          : 'text-xs font-medium text-slate-500 dark:text-slate-400';
+      }
+      if (disconnectBtn) {
+        disconnectBtn.classList.toggle('hidden', !connected);
+      }
+      if (tip) {
+        tip.innerHTML = connected
+          ? `Connected to your shared folder${driveLastSynced ? ` (last synced <strong>${driveLastSynced}</strong>)` : ''}. Use <strong>Export &rarr; Save to Google Drive</strong> to save <code>monthly_budget_backup_${state.budgetMonth}.json</code>.`
+          : `Click <strong>Drive</strong> in the header to enter your Client ID &amp; shared Folder ID. Use <strong>Export &rarr; Save to Google Drive</strong> to save each month as its own file.`;
+      }
+    }
+
+    function openDriveSettingsModal() {
+      const cfg = getDriveConfig();
+      document.getElementById('drive-client-id').value = cfg.clientId || '';
+      document.getElementById('drive-folder-id').value = cfg.folderId || '';
+      updateDriveStatusUI();
+      const modal = document.getElementById('drive-settings-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDriveSettingsModal() {
+      const modal = document.getElementById('drive-settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function disconnectGoogleDrive() {
+      if (driveAccessToken && window.google?.accounts?.oauth2) {
+        google.accounts.oauth2.revoke(driveAccessToken, () => {});
+      }
+      driveAccessToken = null;
+      driveTokenClient = null;
+      driveLastSynced = null;
+      updateDriveStatusUI();
+      showToast('Disconnected from Google Drive');
+    }
+
+    function ensureDriveToken(onSuccess) {
+      const cfg = getDriveConfig();
+      if (!cfg.clientId || !cfg.folderId) {
+        showToast('Please enter your Client ID and Folder ID first');
+        openDriveSettingsModal();
+        return;
+      }
+      if (driveAccessToken) {
+        onSuccess(driveAccessToken, cfg.folderId);
+        return;
+      }
+      if (!window.google?.accounts?.oauth2) {
+        showToast('Google Identity Services failed to load');
+        return;
+      }
+      driveTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: cfg.clientId,
+        scope: DRIVE_SCOPE,
+        callback: (resp) => {
+          if (resp.error) {
+            showToast(`Google sign-in failed: ${resp.error}`);
+            return;
+          }
+          driveAccessToken = resp.access_token;
+          updateDriveStatusUI();
+          onSuccess(driveAccessToken, cfg.folderId);
+        }
+      });
+      driveTokenClient.requestAccessToken({ prompt: 'consent' });
+    }
+
+    function saveDriveSettingsAndConnect() {
+      const clientId = document.getElementById('drive-client-id').value.trim();
+      const folderId = document.getElementById('drive-folder-id').value.trim();
+      if (!clientId || !folderId) {
+        showToast('Both Client ID and Folder ID are required');
+        return;
+      }
+      saveDriveConfig(clientId, folderId);
+      driveAccessToken = null;
+      driveTokenClient = null;
+      ensureDriveToken(() => {
+        closeDriveSettingsModal();
+        showToast('Connected to Google Drive!', 'success');
+      });
+    }
+
+    function buildBackupObject() {
+      return {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        mySalary: state.mySalary,
+        partnerSalary: state.partnerSalary,
+        budgetMonth: state.budgetMonth,
+        categoryOrder: state.categoryOrder,
+        theme: state.theme,
+        expenses: state.expenses
+      };
+    }
+
+    function applyBackupObject(parsed) {
+      if (!parsed || !Array.isArray(parsed.expenses)) {
+        showToast('Invalid JSON backup file');
+        return false;
+      }
+      state.expenses = parsed.expenses;
+      if (typeof parsed.mySalary === 'number') state.mySalary = parsed.mySalary;
+      if (typeof parsed.partnerSalary === 'number') state.partnerSalary = parsed.partnerSalary;
+      if (typeof parsed.budgetMonth === 'string') state.budgetMonth = parsed.budgetMonth;
+      if (Array.isArray(parsed.categoryOrder) && parsed.categoryOrder.length > 0) state.categoryOrder = parsed.categoryOrder;
+      if (parsed.theme === 'dark' || parsed.theme === 'light') {
+        state.theme = parsed.theme;
+        document.documentElement.classList.toggle('dark', state.theme === 'dark');
+        document.documentElement.classList.toggle('light', state.theme !== 'dark');
+      }
+      document.getElementById('my-salary').value = state.mySalary;
+      document.getElementById('partner-salary').value = state.partnerSalary;
+      document.getElementById('budget-month').value = state.budgetMonth;
+      persist();
+      render();
+      return true;
+    }
+
+    async function findMonthlyFileInFolder(token, folderId, filename) {
+      const q = encodeURIComponent(`'${folderId}' in parents and name = '${filename}' and trashed = false`);
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&spaces=drive`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.status === 401) {
+        driveAccessToken = null;
+        updateDriveStatusUI();
+        throw new Error('Session expired — please reconnect Drive');
+      }
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error?.message || `Failed to check Drive folder (${res.status})`);
+      }
+      const data = await res.json();
+      return (data.files && data.files[0]) || null;
+    }
+
+    function saveBackupToDrive() {
+      ensureDriveToken(async (token, folderId) => {
+        const period = state.budgetMonth || new Date().toISOString().slice(0, 7);
+        const filename = `monthly_budget_backup_${period}.json`;
+        const backupJson = JSON.stringify(buildBackupObject(), null, 2);
+
+        try {
+          showToast(`Saving ${filename} to Drive...`);
+          const existing = await findMonthlyFileInFolder(token, folderId, filename);
+          const metadata = existing
+            ? { name: filename }
+            : { name: filename, parents: [folderId], mimeType: 'application/json' };
+
+          const form = new FormData();
+          form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+          form.append('file', new Blob([backupJson], { type: 'application/json' }));
+
+          const url = existing
+            ? `https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=multipart`
+            : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+
+          const res = await fetch(url, {
+            method: existing ? 'PATCH' : 'POST',
+            headers: { Authorization: `Bearer ${token}` },
+            body: form
+          });
+
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData?.error?.message || `Upload failed (${res.status})`);
+          }
+          driveLastSynced = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+          updateDriveStatusUI();
+          showToast(`Saved ${filename} to Drive`, 'success');
+        } catch (err) {
+          showToast(err.message || 'Could not save to Google Drive');
+        }
+      });
+    }
+
+    function openDriveBrowserModal() {
+      ensureDriveToken(async () => {
+        const modal = document.getElementById('drive-browser-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        await refreshDriveFileList();
+      });
+    }
+
+    function closeDriveBrowserModal() {
+      const modal = document.getElementById('drive-browser-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function refreshDriveFileList() {
+      const listEl = document.getElementById('drive-file-list');
+      if (!listEl) return;
+      listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Loading backups...</p>';
+
+      ensureDriveToken(async (token, folderId) => {
+        try {
+          const q = encodeURIComponent(`'${folderId}' in parents and mimeType = 'application/json' and trashed = false`);
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime)&spaces=drive`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (res.status === 401) {
+            driveAccessToken = null;
+            updateDriveStatusUI();
+            throw new Error('Session expired — please reconnect Drive');
+          }
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData?.error?.message || `Failed to list files (${res.status})`);
+          }
+          const data = await res.json();
+          const files = data.files || [];
+
+          if (files.length === 0) {
+            listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-6 leading-relaxed">No app-created .json backups found in this folder yet.<br><span class="text-[11px] opacity-80">Note: <code>drive.file</code> only shows files saved via <strong>Export &rarr; Save to Google Drive</strong>.</span></p>';
+            return;
+          }
+
+          listEl.innerHTML = '';
+          files.forEach(file => {
+            const modDate = file.modifiedTime
+              ? new Date(file.modifiedTime).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+              : '';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-sky-50 dark:hover:bg-sky-950/40 border border-slate-200/80 dark:border-slate-700/80 text-left transition-colors';
+            btn.onclick = () => loadBackupFromDrive(file.id, file.name);
+            btn.innerHTML = `
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHTML(file.name)}</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Updated ${escapeHTML(modDate)}</div>
+              </div>
+              <span class="shrink-0 text-[11px] font-semibold text-sky-600 dark:text-sky-400">Load</span>
+            `;
+            listEl.appendChild(btn);
+          });
+        } catch (err) {
+          listEl.innerHTML = `<p class="text-xs text-rose-500 text-center py-6">${escapeHTML(err.message || 'Could not load folder')}</p>`;
+        }
+      });
+    }
+
+    function loadBackupFromDrive(fileId, fileName) {
+      ensureDriveToken(async (token) => {
+        try {
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (!res.ok) throw new Error('Download failed');
+          const parsed = await res.json();
+          if (applyBackupObject(parsed)) {
+            driveLastSynced = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+            updateDriveStatusUI();
+            closeDriveBrowserModal();
+            showToast(`Loaded ${fileName} from Drive`, 'success');
+          }
+        } catch (err) {
+          showToast(err.message || 'Could not load file from Drive');
+        }
+      });
+    }
+
+    function formatGBP(val) {
+      const n = Number(val) || 0;
+      return '£' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatBudgetMonth(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || '';
+      const [y, m] = ym.split('-').map(Number);
+      const date = new Date(y, m - 1, 1);
+      return date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    }
+
+    function getSplitRatios() {
+      const my = Number(state.mySalary) || 0;
+      const mena = Number(state.partnerSalary) || 0;
+      const total = my + mena;
+      if (total <= 0) return { me: 0.5, mena: 0.5 };
+      return { me: my / total, mena: mena / total };
+    }
+
+    function getExpenseShares(exp, ratios) {
+      const planned = Number(exp.planned) || 0;
+      const isCommon = exp.type === 'common';
+      const isMenaOnly = exp.type === 'mena_only';
+      if (isCommon) {
+        const menaShare = Math.floor(planned * ratios.mena);
+        const myShare = Math.round(planned - menaShare);
+        return { planned, isCommon, isMenaOnly, menaShare, myShare };
+      }
+      if (isMenaOnly) {
+        return { planned, isCommon, isMenaOnly, menaShare: planned, myShare: 0 };
+      }
+      return { planned, isCommon, isMenaOnly, menaShare: 0, myShare: planned };
+    }
+
+    function isExpenseRevolut(exp) {
+      if (typeof exp.isRevolut === 'boolean') return exp.isRevolut;
+      return /\(revolut\)|-\s*revolut|\bon\s+revolut\b/i.test(String(exp.name || ''));
+    }
+
+    function renderExpenseName(exp) {
+      const raw = String(exp.name || '');
+      const revolutIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="inline-block w-3.5 h-3.5 ml-1.5 -mt-0.5 text-slate-900 dark:text-white shrink-0" fill="currentColor" title="Revolut" aria-label="Revolut"><path d="M20.9133 6.9566C20.9133 3.1208 17.7898 0 13.9503 0H2.424v3.8605h10.9782c1.7376 0 3.177 1.3651 3.2087 3.043.016.84-.2994 1.633-.8878 2.2324-.5886.5998-1.375.9303-2.2144.9303H9.2322c-.2756 0-.4992.224-.4992.5v3.4084c0 .1066.0338.2094.0972.2943l6.9765 9.3352c.1342.1795.3484.2862.573.2862h4.2449c.181 0 .3412-.1002.4221-.262.081-.1617.063-.3547-.046-.4985l-6.1103-8.0436c3.4184-.3878 6.0229-3.3264 6.0229-6.8548v-.005zM2.424 10.0663h3.9553v13.824H2.424v-13.824z"/></svg>`;
+      const cleaned = raw
+        .replace(/\s*\(\s*revolut\s*\)/gi, '')
+        .replace(/\s*-\s*revolut(?=\s*\))/gi, '')
+        .replace(/\s+on\s+revolut(?=\s*\))/gi, '')
+        .trim();
+      const html = escapeHTML(cleaned || raw);
+      return isExpenseRevolut(exp)
+        ? `<span class="inline-flex items-center">${html}${revolutIcon}</span>`
+        : `<span>${html}</span>`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const bg = type === 'success'
+        ? 'bg-emerald-600 text-white'
+        : 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900';
+      toast.className = `${bg} pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg transition-all duration-200`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-1');
+        setTimeout(() => toast.remove(), 200);
+      }, 2500);
+    }
+
+    function init() {
+      loadState();
+      if (state.theme === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('light');
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
+      }
+      document.getElementById('my-salary').value = state.mySalary;
+      document.getElementById('partner-salary').value = state.partnerSalary;
+      document.getElementById('budget-month').value = state.budgetMonth;
+      updateDriveStatusUI();
+      render();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      document.documentElement.classList.toggle('light', state.theme !== 'dark');
+      persist();
+    }
+
+    function updateBudgetMonth(val) {
+      if (!val) return;
+      state.budgetMonth = val;
+      persist();
+      updateDriveStatusUI();
+      showToast(`Budget month set to ${formatBudgetMonth(val)}`, 'success');
+    }
+
+    function updateSalaries() {
+      state.mySalary = parseFloat(document.getElementById('my-salary').value) || 0;
+      state.partnerSalary = parseFloat(document.getElementById('partner-salary').value) || 0;
+      persist();
+      render();
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      const allBtn = document.getElementById('view-all-btn');
+      const menaBtn = document.getElementById('view-mena-btn');
+      const activeClasses = ['bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm'];
+      const inactiveClasses = ['text-slate-600', 'dark:text-slate-400'];
+
+      if (mode === 'all') {
+        allBtn.classList.add(...activeClasses);
+        allBtn.classList.remove(...inactiveClasses);
+        menaBtn.classList.remove(...activeClasses);
+        menaBtn.classList.add(...inactiveClasses);
+      } else {
+        menaBtn.classList.add(...activeClasses);
+        menaBtn.classList.remove(...inactiveClasses);
+        allBtn.classList.remove(...activeClasses);
+        allBtn.classList.add(...inactiveClasses);
+      }
+      document.getElementById('salary-config-section').classList.toggle('hidden', mode === 'mena');
+      document.getElementById('card-total-planned').classList.toggle('hidden', mode === 'mena');
+      document.getElementById('card-saving-projection').classList.toggle('hidden', mode === 'mena');
+      render();
+    }
+
+    function toggleEditOrderMode() {
+      isEditOrderMode = !isEditOrderMode;
+      const btn = document.getElementById('toggle-edit-order-btn');
+      if (isEditOrderMode) {
+        btn.classList.add('ring-2', 'ring-brand-500', 'text-brand-600', 'dark:text-brand-400');
+      } else {
+        btn.classList.remove('ring-2', 'ring-brand-500', 'text-brand-600', 'dark:text-brand-400');
+      }
+      render();
+    }
+
+    function setAnalyticsScope(scope) {
+      analyticsScope = scope;
+      const activeClasses = ['bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm'];
+      const inactiveClasses = ['text-slate-600', 'dark:text-slate-400', 'hover:text-slate-900', 'dark:hover:text-white'];
+      ['total', 'me', 'mena'].forEach(key => {
+        const btn = document.getElementById(`analytics-scope-${key}`);
+        if (!btn) return;
+        if (key === scope) {
+          btn.classList.add(...activeClasses);
+          btn.classList.remove(...inactiveClasses);
+        } else {
+          btn.classList.remove(...activeClasses);
+          btn.classList.add(...inactiveClasses);
+        }
+      });
+      render();
+    }
+
+    function toggleAnalyticsOverview() {
+      showAnalytics = !showAnalytics;
+      const sidebar = document.getElementById('analytics-sidebar');
+      const mainCol = document.getElementById('expenses-main-col');
+      const label = document.getElementById('toggle-analytics-label');
+      if (sidebar) sidebar.classList.toggle('hidden', !showAnalytics);
+      if (mainCol) {
+        mainCol.classList.toggle('xl:col-span-3', showAnalytics);
+        mainCol.classList.toggle('xl:col-span-4', !showAnalytics);
+      }
+      if (label) label.textContent = showAnalytics ? 'Hide Analytics' : 'Show Analytics';
+    }
+
+    function render() {
+      const ratios = getSplitRatios();
+      const mePct = (ratios.me * 100).toFixed(1);
+      const menaPct = (ratios.mena * 100).toFixed(1);
+
+      document.getElementById('split-badge').textContent = `You ${mePct}% / Mena ${menaPct}%`;
+      document.getElementById('split-bar-me').style.width = `${mePct}%`;
+      document.getElementById('split-bar-mena').style.width = `${menaPct}%`;
+      document.getElementById('split-me-label').textContent = `Your share: ${mePct}%`;
+      document.getElementById('split-mena-label').textContent = `Mena's share: ${menaPct}%`;
+      document.getElementById('kpi-mena-pct-badge').textContent = `${menaPct}%`;
+
+      const catFilter = document.getElementById('filter-category').value;
+      const statusFilter = document.getElementById('filter-status').value;
+
+      let myTotalPlanned = 0;
+      let totalActualPaid = 0;
+      let totalMena = 0;
+      const categoryTotals = {};
+
+      state.expenses.forEach(exp => {
+        const { planned, menaShare, myShare } = getExpenseShares(exp, ratios);
+        const actual = exp.actual !== null && exp.actual !== '' ? Number(exp.actual) : 0;
+
+        myTotalPlanned += myShare;
+        totalActualPaid += actual;
+        totalMena += menaShare;
+
+        const cat = exp.category || 'Other';
+        const scopedAmount = analyticsScope === 'total'
+          ? planned
+          : (analyticsScope === 'mena' ? menaShare : myShare);
+        categoryTotals[cat] = (categoryTotals[cat] || 0) + scopedAmount;
+      });
+
+      const leftToPay = Math.max(0, myTotalPlanned - totalActualPaid);
+      const paidPct = myTotalPlanned > 0 ? Math.min(100, Math.round((totalActualPaid / myTotalPlanned) * 100)) : 0;
+      const savings = (Number(state.mySalary) || 0) - myTotalPlanned;
+      const savingsRate = (Number(state.mySalary) || 0) > 0 ? Math.round((savings / state.mySalary) * 100) : 0;
+
+      document.getElementById('kpi-my-planned').textContent = formatGBP(myTotalPlanned);
+      document.getElementById('kpi-actual-paid').textContent = formatGBP(totalActualPaid);
+      document.getElementById('kpi-paid-pct').textContent = `${paidPct}%`;
+      document.getElementById('kpi-left-to-pay').textContent = `Left to pay: ${formatGBP(leftToPay)}`;
+      document.getElementById('kpi-mena-total').textContent = formatGBP(totalMena);
+      document.getElementById('kpi-savings').textContent = formatGBP(savings);
+      document.getElementById('kpi-savings-rate').textContent = `${savingsRate}%`;
+
+      const filtered = state.expenses.filter(exp => {
+        if (viewMode === 'mena' && exp.type === 'personal') return false;
+        if (catFilter !== 'ALL' && exp.category !== catFilter) return false;
+        const { myShare } = getExpenseShares(exp, ratios);
+        const actual = exp.actual !== null && exp.actual !== '' ? Number(exp.actual) : 0;
+        const isPaid = myShare > 0 && actual >= myShare - 0.01;
+        if (statusFilter === 'PAID' && !isPaid) return false;
+        if (statusFilter === 'PENDING' && isPaid) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('expenses-tbody');
+      const singleTableCard = document.getElementById('single-table-card');
+      const categoryTablesWrapper = document.getElementById('category-tables-wrapper');
+      const emptyState = document.getElementById('empty-state');
+      const categoryOrder = state.categoryOrder || DEFAULT_CATEGORY_ORDER;
+
+      tbody.innerHTML = '';
+      categoryTablesWrapper.innerHTML = '';
+      emptyState.classList.toggle('hidden', filtered.length > 0);
+
+      function createExpenseRow(exp, showCatCol, idx, totalInList, showInstallmentsCol) {
+        const { planned, isCommon, isMenaOnly, menaShare, myShare } = getExpenseShares(exp, ratios);
+        const hasActual = exp.actual !== null && exp.actual !== undefined && exp.actual !== '';
+        const actualNum = hasActual ? Number(exp.actual) : 0;
+        const isPaid = myShare > 0 && hasActual && actualNum >= myShare - 0.01;
+        const isPartial = myShare > 0 && hasActual && actualNum > 0 && actualNum < myShare - 0.01;
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors';
+        tr.draggable = isEditOrderMode;
+
+        if (isEditOrderMode) {
+          tr.addEventListener('dragstart', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.closest('button')) {
+              e.preventDefault();
+              return;
+            }
+            draggedExpenseId = exp.id;
+            tr.classList.add('opacity-50');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', exp.id);
+          });
+          tr.addEventListener('dragend', () => {
+            draggedExpenseId = null;
+            tr.classList.remove('opacity-50');
+          });
+          tr.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            if (!draggedExpenseId || draggedExpenseId === exp.id) return;
+            e.dataTransfer.dropEffect = 'move';
+          });
+          tr.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const sourceId = draggedExpenseId || e.dataTransfer.getData('text/plain');
+            if (!sourceId || sourceId === exp.id) return;
+            reorderExpenses(sourceId, exp.id);
+          });
+        }
+
+        const reorderControls = isEditOrderMode
+          ? `<span class="inline-flex items-center gap-0.5 mr-2 align-middle">
+              <button onclick="moveExpense('${exp.id}', -1)" ${idx === 0 ? 'disabled' : ''} class="p-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30" title="Move up">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" /></svg>
+              </button>
+              <button onclick="moveExpense('${exp.id}', 1)" ${idx === totalInList - 1 ? 'disabled' : ''} class="p-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30" title="Move down">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+              </button>
+            </span>`
+          : '';
+
+        const catStyle = CATEGORY_COLORS[exp.category] || CATEGORY_COLORS['Other'];
+        const categoryCell = showCatCol
+          ? `<td class="py-3 px-3 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold ${catStyle.bg} ${catStyle.text}">${escapeHTML(exp.category || 'Other')}</span></td>`
+          : '';
+
+        const instTotal = Number(exp.installmentTotal) || 0;
+        const instCurrent = Number(exp.installmentCurrent) || 0;
+        let installmentCellContent = '<span class="text-slate-300 dark:text-slate-600 text-xs">-</span>';
+        if (instTotal > 0) {
+          const pct = Math.min(100, Math.round((instCurrent / instTotal) * 100));
+          const isDone = instCurrent >= instTotal;
+          installmentCellContent = `
+            <div class="inline-flex flex-col items-center gap-1 min-w-[76px]">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold tabular-nums ${isDone ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400' : 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-400'}">
+                ${isDone ? 'Done ✓' : `${instCurrent} / ${instTotal}`}
+              </span>
+              <div class="w-16 h-1 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full ${isDone ? 'bg-emerald-500' : 'bg-sky-500'} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }
+        const installmentCell = showInstallmentsCol
+          ? `<td class="py-3 px-3 text-center whitespace-nowrap">${installmentCellContent}</td>`
+          : '';
+
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap">${reorderControls}${renderExpenseName(exp)}</td>
+          ${categoryCell}
+          ${installmentCell}
+          <td class="py-3 px-3 text-right tabular-nums text-slate-600 dark:text-slate-300">
+            ${isMenaOnly ? '-' : formatGBP(planned)}
+          </td>
+          <td class="py-3 px-3 text-right tabular-nums font-medium ${isCommon || isMenaOnly ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500'}">
+            ${isCommon || isMenaOnly ? formatGBP(menaShare) : '-'}
+          </td>
+          <td class="py-3 px-3 text-right tabular-nums font-semibold ${isMenaOnly ? 'text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">
+            ${isMenaOnly ? '-' : formatGBP(myShare)}
+          </td>
+          <td class="py-3 px-3 text-right whitespace-nowrap">
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              value="${hasActual ? exp.actual : ''}"
+              placeholder="0.00"
+              onchange="updateActualCost('${exp.id}', this.value)"
+              class="w-20 px-2 py-1 text-right text-xs rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500"
+            />
+          </td>
+          <td class="py-3 px-3 text-center whitespace-nowrap">
+            ${isPaid
+              ? `<button onclick="markUnpaid('${exp.id}')" title="Click to mark as pending" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 hover:bg-rose-50 hover:text-rose-700 dark:bg-emerald-950/60 dark:text-emerald-400 dark:hover:bg-rose-950/60 dark:hover:text-rose-400 transition-colors cursor-pointer">Paid</button>`
+              : isPartial
+                ? `<button onclick="markPaid('${exp.id}', ${myShare})" title="Click to mark as fully paid (${formatGBP(myShare)})" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 hover:bg-emerald-50 hover:text-emerald-700 dark:bg-amber-950/60 dark:text-amber-400 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-400 transition-colors cursor-pointer">Partial</button>`
+                : myShare > 0
+                  ? `<button onclick="markPaid('${exp.id}', ${myShare})" title="Click to mark as paid (${formatGBP(myShare)})" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-400 transition-colors cursor-pointer">Pending</button>`
+                  : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">-</span>'
+            }
+          </td>
+          <td class="py-3 px-3 text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1">
+              <button onclick="openEditModal('${exp.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950/50 transition-colors" title="Edit">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+              </button>
+              <button onclick="deleteExpense('${exp.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors" title="Delete">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </td>
+        `;
+        return tr;
+      }
+
+      if (catFilter === 'ALL') {
+        singleTableCard.classList.add('hidden');
+        categoryTablesWrapper.classList.toggle('hidden', filtered.length === 0);
+
+        const groups = {};
+        filtered.forEach(exp => {
+          const cat = exp.category || 'Other';
+          if (!groups[cat]) groups[cat] = [];
+          groups[cat].push(exp);
+        });
+
+        const sortedGroupKeys = Object.keys(groups).sort((a, b) => {
+          const idxA = categoryOrder.indexOf(a);
+          const idxB = categoryOrder.indexOf(b);
+          return (idxA === -1 ? 999 : idxA) - (idxB === -1 ? 999 : idxB);
+        });
+
+        sortedGroupKeys.forEach(cat => {
+          const items = groups[cat];
+          const catStyle = CATEGORY_COLORS[cat] || CATEGORY_COLORS['Other'];
+          const showInstallmentsCol = cat === 'Loans';
+
+          let secPlanned = 0;
+          let secMena = 0;
+          let secMyShare = 0;
+          let secActual = 0;
+          let secLeftToPay = 0;
+
+          const card = document.createElement('div');
+          card.dataset.category = cat;
+          card.draggable = isEditOrderMode;
+          card.className = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-md shadow-slate-200/60 dark:shadow-black/40 hover:shadow-lg hover:shadow-slate-200/80 dark:hover:shadow-black/50 transition-all duration-200 overflow-hidden';
+
+          if (isEditOrderMode) {
+            card.addEventListener('dragstart', (e) => {
+              if (draggedExpenseId || e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.closest('button')) {
+                e.preventDefault();
+                return;
+              }
+              draggedCategory = cat;
+              card.classList.add('opacity-60', 'ring-2', 'ring-brand-500');
+              e.dataTransfer.effectAllowed = 'move';
+              e.dataTransfer.setData('text/plain', cat);
+            });
+            card.addEventListener('dragend', () => {
+              draggedCategory = null;
+              card.classList.remove('opacity-60', 'ring-2', 'ring-brand-500');
+              document.querySelectorAll('#category-tables-wrapper > div').forEach(el => {
+                el.classList.remove('ring-2', 'ring-brand-400', 'border-brand-400');
+              });
+            });
+            card.addEventListener('dragover', (e) => {
+              e.preventDefault();
+              if (!draggedCategory || draggedCategory === cat) return;
+              e.dataTransfer.dropEffect = 'move';
+              card.classList.add('ring-2', 'ring-brand-400', 'border-brand-400');
+            });
+            card.addEventListener('dragleave', () => {
+              card.classList.remove('ring-2', 'ring-brand-400', 'border-brand-400');
+            });
+            card.addEventListener('drop', (e) => {
+              e.preventDefault();
+              card.classList.remove('ring-2', 'ring-brand-400', 'border-brand-400');
+              const sourceCat = draggedCategory || e.dataTransfer.getData('text/plain');
+              if (!sourceCat || sourceCat === cat) return;
+              reorderCategories(sourceCat, cat);
+            });
+          }
+
+          const catIdx = sortedGroupKeys.indexOf(cat);
+          const isFirst = catIdx === 0;
+          const isLast = catIdx === sortedGroupKeys.length - 1;
+
+          const catHeaderRight = isEditOrderMode
+            ? `<div class="flex items-center gap-1">
+                <button onclick="moveCategory('${escapeHTML(cat)}', -1)" ${isFirst ? 'disabled' : ''} title="Move up" class="p-1 rounded-md ${catStyle.text} hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" /></svg>
+                </button>
+                <button onclick="moveCategory('${escapeHTML(cat)}', 1)" ${isLast ? 'disabled' : ''} title="Move down" class="p-1 rounded-md ${catStyle.text} hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                </button>
+              </div>`
+            : '';
+
+          card.innerHTML = `
+            <div class="${catStyle.bg} px-4 py-2.5 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between ${isEditOrderMode ? 'cursor-grab active:cursor-grabbing select-none' : ''}">
+              <div class="flex items-center gap-2">
+                ${isEditOrderMode ? `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 ${catStyle.text} opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8h16M4 16h16" /></svg>` : ''}
+                <span class="text-xs font-bold uppercase tracking-wider ${catStyle.text}">${escapeHTML(cat)}</span>
+                <span class="text-[11px] font-medium ${catStyle.text} opacity-75">(${items.length} ${items.length === 1 ? 'item' : 'items'})</span>
+              </div>
+              ${catHeaderRight}
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <th class="py-2.5 px-4">Expense</th>
+                    ${showInstallmentsCol ? '<th class="py-2.5 px-3 text-center">Installments</th>' : ''}
+                    <th class="py-2.5 px-3 text-right">Planned (£)</th>
+                    <th class="py-2.5 px-3 text-right">Mena's Part</th>
+                    <th class="py-2.5 px-3 text-right">My Share</th>
+                    <th class="py-2.5 px-3 text-right">Actual Cost</th>
+                    <th class="py-2.5 px-3 text-center">Status</th>
+                    <th class="py-2.5 px-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70 text-sm"></tbody>
+                <tfoot></tfoot>
+              </table>
+            </div>
+          `;
+
+          const secTbody = card.querySelector('tbody');
+          items.forEach((exp, idx) => {
+            const { planned, menaShare, myShare } = getExpenseShares(exp, ratios);
+            const actual = exp.actual !== null && exp.actual !== '' ? Number(exp.actual) : 0;
+
+            secPlanned += planned;
+            secMena += menaShare;
+            secMyShare += myShare;
+            secActual += actual;
+            if (planned > actual + 0.01) {
+              secLeftToPay += (planned - actual);
+            }
+
+            secTbody.appendChild(createExpenseRow(exp, false, idx, items.length, showInstallmentsCol));
+          });
+
+          const secTfoot = card.querySelector('tfoot');
+          secTfoot.innerHTML = `
+            <tr class="bg-slate-50/90 dark:bg-slate-800/40 text-xs border-t border-slate-200 dark:border-slate-700/80">
+              <td colspan="${showInstallmentsCol ? 2 : 1}" class="py-3 px-4 font-semibold uppercase tracking-wider text-[10px] text-slate-500 dark:text-slate-400">
+                ${escapeHTML(cat)} Total
+              </td>
+              <td class="py-3 px-3 text-right tabular-nums font-medium text-slate-600 dark:text-slate-300">${formatGBP(secPlanned)}</td>
+              <td class="py-3 px-3 text-right tabular-nums font-medium text-brand-600 dark:text-brand-400">${formatGBP(secMena)}</td>
+              <td class="py-3 px-3 text-right tabular-nums font-semibold text-slate-900 dark:text-white">${formatGBP(secMyShare)}</td>
+              <td class="py-3 px-3 text-right tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">${formatGBP(secActual)}</td>
+              <td colspan="2" class="py-3 px-3 text-right whitespace-nowrap">
+                ${secLeftToPay > 0.005
+                  ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400 tabular-nums">
+                      <span class="text-[10px] font-medium uppercase tracking-wide opacity-75">Left:</span> ${formatGBP(secLeftToPay)}
+                    </span>`
+                  : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">
+                      All paid ✓
+                    </span>`
+                }
+              </td>
+            </tr>
+          `;
+
+          categoryTablesWrapper.appendChild(card);
+        });
+      } else {
+        categoryTablesWrapper.classList.add('hidden');
+        singleTableCard.classList.toggle('hidden', filtered.length === 0);
+        const showInstallmentsCol = catFilter === 'Loans';
+        const thInst = document.getElementById('th-installments');
+        if (thInst) thInst.classList.toggle('hidden', !showInstallmentsCol);
+        filtered.forEach((exp, idx) => {
+          tbody.appendChild(createExpenseRow(exp, true, idx, filtered.length, showInstallmentsCol));
+        });
+      }
+
+      // Render Category Breakdown
+      const catContainer = document.getElementById('category-breakdown');
+      catContainer.innerHTML = '';
+      const totalForCat = Object.values(categoryTotals).reduce((a, b) => a + b, 0);
+      const catTotalEl = document.getElementById('category-breakdown-total');
+      if (catTotalEl) catTotalEl.textContent = formatGBP(totalForCat);
+      const sortedCats = Object.entries(categoryTotals)
+        .filter(([, amount]) => amount > 0)
+        .sort((a, b) => b[1] - a[1]);
+
+      if (sortedCats.length === 0) {
+        catContainer.innerHTML = '<p class="text-xs text-slate-400">No data yet.</p>';
+      } else {
+        sortedCats.forEach(([cat, amount]) => {
+          const pct = totalForCat > 0 ? Math.round((amount / totalForCat) * 100) : 0;
+          const style = CATEGORY_COLORS[cat] || CATEGORY_COLORS['Other'];
+          const row = document.createElement('div');
+          row.innerHTML = `
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-medium text-slate-700 dark:text-slate-300">${escapeHTML(cat)}</span>
+              <span class="tabular-nums text-slate-500 dark:text-slate-400">${formatGBP(amount)} (${pct}%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full ${style.bar} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          `;
+          catContainer.appendChild(row);
+        });
+      }
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function reorderCategories(sourceCat, targetCat) {
+      const order = [...(state.categoryOrder || [])];
+      if (!order.includes(sourceCat)) order.push(sourceCat);
+      if (!order.includes(targetCat)) order.push(targetCat);
+      const fromIdx = order.indexOf(sourceCat);
+      const toIdx = order.indexOf(targetCat);
+      if (fromIdx === -1 || toIdx === -1) return;
+      order.splice(fromIdx, 1);
+      order.splice(toIdx, 0, sourceCat);
+      state.categoryOrder = order;
+      persist();
+      render();
+      showToast(`Moved "${sourceCat}"`, 'success');
+    }
+
+    function moveCategory(cat, direction) {
+      const order = [...(state.categoryOrder || [])];
+      if (!order.includes(cat)) order.push(cat);
+      const currentIdx = order.indexOf(cat);
+      const newIdx = currentIdx + direction;
+      if (newIdx < 0 || newIdx >= order.length) return;
+      const temp = order[currentIdx];
+      order[currentIdx] = order[newIdx];
+      order[newIdx] = temp;
+      state.categoryOrder = order;
+      persist();
+      render();
+    }
+
+    function reorderExpenses(sourceId, targetId) {
+      const fromIdx = state.expenses.findIndex(e => e.id === sourceId);
+      const toIdx = state.expenses.findIndex(e => e.id === targetId);
+      if (fromIdx === -1 || toIdx === -1) return;
+      const [moved] = state.expenses.splice(fromIdx, 1);
+      state.expenses.splice(toIdx, 0, moved);
+      persist();
+      render();
+      showToast(`Reordered "${moved.name}"`, 'success');
+    }
+
+    function moveExpense(id, direction) {
+      const exp = state.expenses.find(e => e.id === id);
+      if (!exp) return;
+      const sameCategory = state.expenses.filter(e => e.category === exp.category);
+      const localIdx = sameCategory.findIndex(e => e.id === id);
+      const targetLocalIdx = localIdx + direction;
+      if (targetLocalIdx < 0 || targetLocalIdx >= sameCategory.length) return;
+      reorderExpenses(id, sameCategory[targetLocalIdx].id);
+    }
+
+    function updateActualCost(id, value) {
+      const exp = state.expenses.find(e => e.id === id);
+      if (!exp) return;
+      exp.actual = value === '' ? null : parseFloat(value);
+      persist();
+      render();
+      showToast('Updated actual cost', 'success');
+    }
+
+    function markPaid(id, amount) {
+      const exp = state.expenses.find(e => e.id === id);
+      if (!exp) return;
+      exp.actual = parseFloat(amount);
+      persist();
+      render();
+      showToast(`Marked "${exp.name}" as paid`, 'success');
+    }
+
+    function markUnpaid(id) {
+      const exp = state.expenses.find(e => e.id === id);
+      if (!exp) return;
+      exp.actual = null;
+      persist();
+      render();
+      showToast(`Reset "${exp.name}" to pending`);
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      persist();
+      render();
+      showToast('Expense removed');
+    }
+
+    function openResetActualsModal() {
+      const modal = document.getElementById('reset-actuals-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetActualsModal() {
+      const modal = document.getElementById('reset-actuals-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetActuals() {
+      state.expenses.forEach(exp => { exp.actual = null; });
+      persist();
+      closeResetActualsModal();
+      render();
+      showToast('All actual costs cleared for a fresh month', 'success');
+    }
+
+    function formatExpenseNameForExport(exp) {
+      const total = Number(exp.installmentTotal) || 0;
+      const current = Number(exp.installmentCurrent) || 0;
+      return total > 0 ? `${exp.name} (${current} of ${total})` : exp.name;
+    }
+
+    function openAddModal() {
+      document.getElementById('modal-title').textContent = 'Add New Expense';
+      document.getElementById('edit-id').value = '';
+      document.getElementById('expense-form').reset();
+      document.getElementById('exp-revolut').checked = false;
+      document.getElementById('exp-inst-current').value = '';
+      document.getElementById('exp-inst-total').value = '';
+      document.getElementById('expense-modal').classList.remove('hidden');
+      document.getElementById('expense-modal').classList.add('flex');
+      document.getElementById('exp-name').focus();
+    }
+
+    function openEditModal(id) {
+      const exp = state.expenses.find(e => e.id === id);
+      if (!exp) return;
+      document.getElementById('modal-title').textContent = 'Edit Expense';
+      document.getElementById('edit-id').value = exp.id;
+      document.getElementById('exp-name').value = exp.name;
+      document.getElementById('exp-category').value = exp.category;
+      document.getElementById('exp-planned').value = exp.planned;
+      document.getElementById('exp-type').value = exp.type;
+      document.getElementById('exp-actual').value = exp.actual !== null ? exp.actual : '';
+      document.getElementById('exp-revolut').checked = isExpenseRevolut(exp);
+      document.getElementById('exp-inst-current').value = exp.installmentCurrent !== undefined && exp.installmentCurrent !== null ? exp.installmentCurrent : '';
+      document.getElementById('exp-inst-total').value = exp.installmentTotal !== undefined && exp.installmentTotal !== null ? exp.installmentTotal : '';
+      document.getElementById('expense-modal').classList.remove('hidden');
+      document.getElementById('expense-modal').classList.add('flex');
+    }
+
+    function closeModal() {
+      document.getElementById('expense-modal').classList.add('hidden');
+      document.getElementById('expense-modal').classList.remove('flex');
+    }
+
+    function saveExpense(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-id').value;
+      const name = document.getElementById('exp-name').value.trim();
+      const category = document.getElementById('exp-category').value;
+      const planned = parseFloat(document.getElementById('exp-planned').value) || 0;
+      const type = document.getElementById('exp-type').value;
+      const actualRaw = document.getElementById('exp-actual').value;
+      const actual = actualRaw === '' ? null : parseFloat(actualRaw);
+      const isRevolut = document.getElementById('exp-revolut').checked;
+      const instCurrentRaw = document.getElementById('exp-inst-current').value;
+      const instTotalRaw = document.getElementById('exp-inst-total').value;
+      const installmentTotal = instTotalRaw === '' ? null : Math.max(1, parseInt(instTotalRaw, 10));
+      const installmentCurrent = instCurrentRaw === '' ? (installmentTotal ? 0 : null) : Math.max(0, parseInt(instCurrentRaw, 10));
+
+      if (id) {
+        const exp = state.expenses.find(item => item.id === id);
+        if (exp) {
+          exp.name = name;
+          exp.category = category;
+          exp.planned = planned;
+          exp.type = type;
+          exp.actual = actual;
+          exp.isRevolut = isRevolut;
+          exp.installmentCurrent = installmentCurrent;
+          exp.installmentTotal = installmentTotal;
+        }
+        showToast(`Updated "${name}"`, 'success');
+      } else {
+        state.expenses.push({
+          id: `${Date.now()}`,
+          name,
+          category,
+          type,
+          planned,
+          actual,
+          isRevolut,
+          installmentCurrent,
+          installmentTotal
+        });
+        showToast(`Added "${name}"`, 'success');
+      }
+
+      persist();
+      closeModal();
+      render();
+    }
+
+    function toggleExportMenu(e) {
+      e.stopPropagation();
+      const menu = document.getElementById('export-menu');
+      const btn = document.getElementById('export-menu-btn');
+      const isHidden = menu.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(!isHidden));
+    }
+
+    function closeExportMenu() {
+      const menu = document.getElementById('export-menu');
+      const btn = document.getElementById('export-menu-btn');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrapper = document.getElementById('export-dropdown-wrapper');
+      if (wrapper && !wrapper.contains(e.target)) closeExportMenu();
+    });
+
+    function exportToJSON() {
+      const period = state.budgetMonth || new Date().toISOString().slice(0, 7);
+      const backup = buildBackupObject();
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `monthly_budget_backup_${period}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Saved backup for ${formatBudgetMonth(period)} (.json)`, 'success');
+    }
+
+    function handleFileImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.name.toLowerCase().endsWith('.json')) {
+        handleJSONImport(file);
+        event.target.value = '';
+        return;
+      }
+      handleCSVImport(event);
+    }
+
+    function handleJSONImport(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (applyBackupObject(parsed)) {
+            showToast(`Restored backup (${state.expenses.length} expenses)`, 'success');
+          }
+        } catch (err) {
+          showToast('Could not parse JSON backup');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function buildTemplateRows() {
+      const ratios = getSplitRatios();
+      const period = state.budgetMonth || new Date().toISOString().slice(0, 7);
+      const periodLabel = formatBudgetMonth(period);
+      const mySal = Number(state.mySalary) || 0;
+      const partnerSal = Number(state.partnerSalary) || 0;
+      const totalIncome = mySal + partnerSal;
+      const mePct = (ratios.me * 100).toFixed(2);
+      const menaPct = (ratios.mena * 100).toFixed(2);
+
+      let totalProjected = 0, totalActual = 0, totalMenaProjected = 0, totalMyProjected = 0;
+      state.expenses.forEach(exp => {
+        const { planned, menaShare, myShare } = getExpenseShares(exp, ratios);
+        const actual = exp.actual !== null && exp.actual !== '' ? Number(exp.actual) : 0;
+        totalProjected += planned;
+        totalActual += actual;
+        totalMenaProjected += menaShare;
+        totalMyProjected += myShare;
+      });
+
+      const totalDiff = totalProjected - totalActual;
+      const projBalance = totalIncome - totalProjected;
+      const actualBalance = totalIncome - totalActual;
+      const balanceDiff = actualBalance - projBalance;
+      const menaProjSavings = partnerSal - totalMenaProjected;
+      const myProjSavings = mySal - totalMyProjected;
+      const gbp = (val) => `£${Math.round(Number(val) || 0).toLocaleString('en-GB')}`;
+
+      const rows = [];
+      rows.push([periodLabel, 'Mena', 'Pasquale', '%', '', '', 'Projected Ind Expenses', '', 'Actual savings', '']);
+      rows.push(['Salaries', gbp(partnerSal), gbp(mySal), mePct, "Mena's projected savings", gbp(menaProjSavings), gbp(totalMenaProjected), 'Actual savings', gbp(partnerSal - totalMenaProjected), '']);
+      rows.push(['Ratio split', `${menaPct}%`, `${mePct}%`, menaPct, "Pasquale's projected savings", gbp(myProjSavings), gbp(totalMyProjected), 'Actual savings', gbp(mySal - totalActual), '']);
+      rows.push([]);
+      rows.push(['MONTHLY INCOME', 'Source', '', 'Amount', '', '', 'EXPENSE SUMMARY', '', '', '', 'Amount']);
+      rows.push(['Total Income', 'Pasquale + Mena', '', gbp(totalIncome), '', '', 'TOTAL PROJECTED EXPENSE', '', '', '', gbp(totalProjected)]);
+      rows.push(['', '', '', '', '', '', 'TOTAL ACTUAL EXPENSE', '', '', '', gbp(totalActual)]);
+      rows.push(['', '', '', '', '', '', 'Total expense difference', '', '', '', gbp(totalDiff)]);
+      rows.push(['', '', '', '', '', '', 'PROJECTED BALANCE', '(Income minus projected)', '', '', gbp(projBalance)]);
+      rows.push(['', '', '', '', '', '', 'ACTUAL BALANCE', '(Income minus actual)', '', '', gbp(actualBalance)]);
+      rows.push(['', '', '', '', '', '', 'BALANCE DIFFERENCE', '(Actual minus projected)', '', '', gbp(balanceDiff)]);
+      rows.push([]);
+
+      const catGroups = {};
+      state.expenses.forEach(exp => {
+        const cat = exp.category || 'Other';
+        if (!catGroups[cat]) catGroups[cat] = [];
+        catGroups[cat].push(exp);
+      });
+
+      const order = state.categoryOrder || DEFAULT_CATEGORY_ORDER;
+      const allCats = Object.keys(catGroups).sort((a, b) => {
+        const ia = order.indexOf(a);
+        const ib = order.indexOf(b);
+        return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+      });
+
+      const buildCategoryBlock = (cat) => {
+        const items = catGroups[cat] || [];
+        const block = [[cat.toUpperCase(), 'Projected Cost', "Mena's part", 'Actual Cost', 'Difference']];
+        let sumProj = 0, sumMena = 0, sumAct = 0, sumDiff = 0;
+        items.forEach(exp => {
+          const { planned, isCommon, isMenaOnly, menaShare } = getExpenseShares(exp, ratios);
+          const actual = exp.actual !== null && exp.actual !== '' ? Number(exp.actual) : 0;
+          const diff = planned - actual;
+          sumProj += planned; sumMena += menaShare; sumAct += actual; sumDiff += diff;
+          block.push([formatExpenseNameForExport(exp), isMenaOnly ? '-' : gbp(planned), isCommon || isMenaOnly ? gbp(menaShare) : '-', gbp(actual), gbp(diff)]);
+        });
+        block.push(['Total', gbp(sumProj), gbp(sumMena), gbp(sumAct), gbp(sumDiff)]);
+        block.push(['', '', '', '', '']);
+        return block;
+      };
+
+      const rightPreferred = new Set(['ENTERTAINMENT', 'LOANS', 'PERSONAL CARE']);
+      const leftRows = allCats.filter(c => !rightPreferred.has(c.toUpperCase())).flatMap(buildCategoryBlock);
+      const rightRows = allCats.filter(c => rightPreferred.has(c.toUpperCase())).flatMap(buildCategoryBlock);
+      const maxLen = Math.max(leftRows.length, rightRows.length);
+      for (let i = 0; i < maxLen; i++) {
+        rows.push([...(leftRows[i] || ['', '', '', '', '']), '', ...(rightRows[i] || ['', '', '', '', ''])]);
+      }
+      return { rows, period, periodLabel };
+    }
+
+    function exportToCSV() {
+      const { rows, period, periodLabel } = buildTemplateRows();
+      const csvCell = (val) => {
+        const s = String(val ?? '');
+        return (s.includes(',') || s.includes('"') || s.includes('\n')) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const blob = new Blob(['\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `monthly_budget_${period}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${periodLabel} CSV template`, 'success');
+    }
+
+    async function exportToXLSX() {
+      if (typeof ExcelJS === 'undefined') {
+        showToast('Excel export library failed to load');
+        return;
+      }
+      const { rows, period, periodLabel } = buildTemplateRows();
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = 'Monthly Expense Tracker';
+      workbook.created = new Date();
+      const ws = workbook.addWorksheet('Personal Monthly Budget', { views: [{ showGridLines: true }] });
+      const thinBorder = { style: 'thin', color: { argb: 'FFE2E8F0' } };
+      const allBorders = { top: thinBorder, left: thinBorder, bottom: thinBorder, right: thinBorder };
+      const categoryNames = new Set((state.categoryOrder || DEFAULT_CATEGORY_ORDER).map(c => c.toUpperCase()));
+      const catFillMap = {
+        'HOUSING': 'FFE0E7FF', 'TRANSPORT': 'FFFEF3C7', 'FOOD': 'FFD1FAE5',
+        'TAXES': 'FFFFE4E6', 'SAVINGS OR INVESTMENTS': 'FFCCFBF1', 'ENTERTAINMENT': 'FFF3E8FF',
+        'LOANS': 'FFE0F2FE', 'PERSONAL CARE': 'FFFCE7F3', 'OTHER': 'FFF1F5F9'
+      };
+
+      const styleBlockRow = (excelRow, startCol, endCol, isCatHeader, isTotalRow, isSummaryHeader, isSummaryBody) => {
+        const labelVal = String(excelRow.getCell(startCol).value || '').trim().toUpperCase();
+        for (let c = startCol; c <= endCol; c++) {
+          const cell = excelRow.getCell(c);
+          const hasContent = cell.value !== '' && cell.value !== null && cell.value !== undefined;
+          const isNumericCol = c > startCol && (hasContent || isCatHeader || isTotalRow);
+          if (typeof cell.value === 'string' && /^£-?[\d,]+(\.\d+)?$/.test(cell.value.trim())) {
+            const numericVal = parseFloat(cell.value.replace(/[£,]/g, ''));
+            if (!isNaN(numericVal)) { cell.value = numericVal; cell.numFmt = '£#,##0.00'; }
+          }
+          if (typeof cell.value === 'string' && /^-?[\d,]+(\.\d+)?%$/.test(cell.value.trim())) {
+            const pctVal = parseFloat(cell.value.replace(/[%,]/g, ''));
+            if (!isNaN(pctVal)) { cell.value = pctVal / 100; cell.numFmt = '0.00%'; }
+          }
+          if (isSummaryBody && c === 4 && (excelRow.number === 2 || excelRow.number === 3) && typeof cell.value === 'string' && /^-?[\d.]+$/.test(cell.value.trim())) {
+            const pctVal = parseFloat(cell.value);
+            if (!isNaN(pctVal)) { cell.value = pctVal / 100; cell.numFmt = '0.00%'; }
+          }
+          cell.border = allBorders;
+          cell.alignment = { vertical: 'middle', horizontal: isNumericCol ? 'right' : 'left', wrapText: false };
+          if (isSummaryHeader) {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF312E81' } };
+            cell.font = { name: 'Inter', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          } else if (isSummaryBody) {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+            cell.font = { name: 'Inter', size: 10, bold: c === startCol || c === endCol, color: { argb: 'FF0F172A' } };
+          } else if (isCatHeader) {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: catFillMap[labelVal] || 'FFF1F5F9' } };
+            cell.font = { name: 'Inter', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+          } else if (isTotalRow) {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+            cell.font = { name: 'Inter', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+          } else {
+            cell.font = { name: 'Inter', size: 10, color: { argb: 'FF334155' } };
+          }
+        }
+      };
+
+      rows.forEach((rowData, idx) => {
+        const rNum = idx + 1;
+        const excelRow = ws.addRow(rowData);
+        excelRow.height = 20;
+        if (rNum === 1) { excelRow.height = 24; styleBlockRow(excelRow, 1, 10, false, false, true, false); return; }
+        if (rNum === 2 || rNum === 3) { styleBlockRow(excelRow, 1, 10, false, false, false, true); return; }
+        if (rNum === 5) { excelRow.height = 22; styleBlockRow(excelRow, 1, 4, false, false, true, false); styleBlockRow(excelRow, 7, 11, false, false, true, false); return; }
+        if (rNum >= 6 && rNum <= 11) {
+          if (rowData.slice(0, 4).some(v => v !== '' && v != null)) styleBlockRow(excelRow, 1, 4, false, false, false, true);
+          if (rowData.slice(6, 11).some(v => v !== '' && v != null)) styleBlockRow(excelRow, 7, 11, false, false, false, true);
+          return;
+        }
+        if (rNum >= 13) {
+          const leftLabel = String(rowData[0] || '').trim().toUpperCase();
+          const rightLabel = String(rowData[6] || '').trim().toUpperCase();
+          const leftIsHeader = categoryNames.has(leftLabel) && String(rowData[1] || '').toUpperCase().includes('PROJECTED');
+          const rightIsHeader = categoryNames.has(rightLabel) && String(rowData[7] || '').toUpperCase().includes('PROJECTED');
+          if (rowData.slice(0, 5).some(v => v !== '' && v != null)) {
+            if (leftIsHeader) excelRow.height = 22;
+            styleBlockRow(excelRow, 1, 5, leftIsHeader, leftLabel === 'TOTAL', false, false);
+          }
+          if (rowData.slice(6, 11).some(v => v !== '' && v != null)) {
+            if (rightIsHeader) excelRow.height = 22;
+            styleBlockRow(excelRow, 7, 11, rightIsHeader, rightLabel === 'TOTAL', false, false);
+          }
+        }
+      });
+
+      ws.columns.forEach((column, colIdx) => {
+        if (colIdx === 5) { column.width = 3; return; }
+        let maxLen = 10;
+        column.eachCell({ includeEmpty: false }, (cell) => {
+          if (cell.value === null || cell.value === undefined) return;
+          const displayText = typeof cell.value === 'number' && cell.numFmt
+            ? (cell.numFmt.includes('£') ? '£' + cell.value.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : (cell.value * 100).toFixed(2) + '%')
+            : String(cell.value);
+          if (displayText.length > maxLen) maxLen = displayText.length;
+        });
+        column.width = Math.min(Math.max(maxLen + 3, 12), 55);
+      });
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `monthly_budget_${period}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported styled ${periodLabel} Excel (.xlsx)`, 'success');
+    }
+
+    function handleCSVImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const text = e.target.result;
+        const parseCSVLine = (line) => {
+          const cols = [];
+          let current = '', inQuotes = false;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') {
+              if (inQuotes && line[i + 1] === '"') { current += '"'; i++; }
+              else inQuotes = !inQuotes;
+            } else if (ch === ',' && !inQuotes) { cols.push(current.trim()); current = ''; }
+            else current += ch;
+          }
+          cols.push(current.trim());
+          return cols;
+        };
+        const parseMoney = (val) => {
+          const s = String(val ?? '').trim();
+          if (s === '' || s === '-') return null;
+          const num = parseFloat(s.replace(/[£,\s]/g, ''));
+          return isNaN(num) ? null : num;
+        };
+        const rows = text.replace(/^\uFEFF/, '').split(/\r?\n/).map(parseCSVLine);
+        const nonEmptyRows = rows.filter(r => r.some(c => c !== ''));
+        if (nonEmptyRows.length < 2) { showToast('CSV appears empty'); return; }
+        const imported = [];
+        for (let i = 1; i < nonEmptyRows.length; i++) {
+          const cols = nonEmptyRows[i];
+          if (cols.length < 4) continue;
+          const name = cols[0];
+          const category = cols[1] || 'Other';
+          const type = cols[2] && cols[2].toLowerCase().includes('person') ? 'personal' : 'common';
+          const planned = parseMoney(cols[3]) || 0;
+          const actual = parseMoney(cols[6]);
+          if (name) imported.push({ id: `${Date.now()}_${i}`, name, category, type, planned, actual });
+        }
+        if (imported.length > 0) {
+          state.expenses = imported;
+          persist();
+          render();
+          showToast(`Imported ${imported.length} expenses`, 'success');
+        } else {
+          showToast('Could not parse expenses from CSV');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function copyPartnerSummary() {
+      const ratios = getSplitRatios();
+      const menaPct = (ratios.mena * 100).toFixed(1);
+      const periodLabel = formatBudgetMonth(state.budgetMonth);
+      let totalMena = 0;
+      const lines = [`Monthly Common Expenses Split — ${periodLabel} (Mena: ${menaPct}%)`, '---'];
+      state.expenses.forEach(exp => {
+        if (exp.type === 'personal') return;
+        const { menaShare } = getExpenseShares(exp, ratios);
+        totalMena += menaShare;
+        lines.push(`${exp.name}: ${formatGBP(menaShare)}`);
+      });
+      lines.push('---', `Total Mena's Part: ${formatGBP(totalMena)}`);
+      const textarea = document.createElement('textarea');
+      textarea.value = lines.join('\n');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast("Mena's summary copied to clipboard!", 'success');
+      } catch (err) {
+        showToast('Could not copy summary');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
