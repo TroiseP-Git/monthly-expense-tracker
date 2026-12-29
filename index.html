@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="icon" type="image/png" href="../../Downloads/Gemini_Generated_Image_94ffefaac4c57281.png" />
-  <link rel="apple-touch-icon" href="../../Downloads/Gemini_Generated_Image_94ffefaac4c57281.png" />
+  <link rel="icon" type="image/png" href="Gemini_Generated_Image_94ffefaac4c57281.png" />
+  <link rel="apple-touch-icon" href="Gemini_Generated_Image_94ffefaac4c57281.png" />
   <title>Monthly Expense Tracker — Pasquale & Mena</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
@@ -51,7 +51,7 @@
         <div class="flex items-center gap-2.5">
           <div class="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center shadow-sm overflow-hidden shrink-0">
             <img
-              src="../../Downloads/Gemini_Generated_Image_94ffefaac4c57281.png"
+              src="Gemini_Generated_Image_94ffefaac4c57281.png"
               alt="Monthly Expense Tracker Logo"
               class="w-full h-full object-contain"
               onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
@@ -77,7 +77,7 @@
           </div>
           <div>
             <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Monthly Expenses</h1>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Personal budget tracker — Pasquale &amp; Mena</p>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Personal budget tracker</p>
           </div>
         </div>
       </div>
@@ -201,24 +201,24 @@
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
         <div>
           <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">My Net Salary (£)</label>
-          <input type="number" id="my-salary" step="50" min="0" value="4612" oninput="updateSalaries()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <input type="number" id="my-salary" step="50" min="0" value="0" oninput="updateSalaries()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500" />
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Mena's Net Salary (£)</label>
-          <input type="number" id="partner-salary" step="50" min="0" value="1313" oninput="updateSalaries()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <input type="number" id="partner-salary" step="50" min="0" value="0" oninput="updateSalaries()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500" />
         </div>
         <div class="md:col-span-2">
           <div class="flex items-center justify-between text-xs font-medium mb-1.5">
             <span class="text-slate-600 dark:text-slate-300">Salary Ratio Split (Common Expenses)</span>
-            <span id="split-badge" class="text-brand-600 dark:text-brand-400 font-semibold tabular-nums">You 77.8% / Mena 22.2%</span>
+            <span id="split-badge" class="text-brand-600 dark:text-brand-400 font-semibold tabular-nums">You 50.0% / Mena 50.0%</span>
           </div>
           <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
-            <div id="split-bar-me" class="h-full bg-brand-600 transition-all duration-300" style="width: 77.8%"></div>
-            <div id="split-bar-mena" class="h-full bg-emerald-500 transition-all duration-300" style="width: 22.2%"></div>
+            <div id="split-bar-me" class="h-full bg-brand-600 transition-all duration-300" style="width: 50%"></div>
+            <div id="split-bar-mena" class="h-full bg-emerald-500 transition-all duration-300" style="width: 50%"></div>
           </div>
           <div class="flex justify-between text-[11px] text-slate-400 mt-1">
-            <span id="split-me-label">Your share: 77.8%</span>
-            <span id="split-mena-label">Mena's share: 22.2%</span>
+            <span id="split-me-label">Your share: 50.0%</span>
+            <span id="split-mena-label">Mena's share: 50.0%</span>
           </div>
         </div>
       </div>
@@ -247,7 +247,7 @@
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-md shadow-slate-200/60 dark:shadow-black/40 hover:shadow-lg hover:shadow-slate-200/80 dark:hover:shadow-black/60 transition-all duration-200">
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Mena's Part (Common)</span>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400" id="kpi-mena-pct-badge">22.2%</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400" id="kpi-mena-pct-badge">50.0%</span>
         </div>
         <div id="kpi-mena-total" class="text-2xl font-bold tabular-nums text-brand-600 dark:text-brand-400">£0.00</div>
         <p id="kpi-mena-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">From common bills</p>
@@ -617,46 +617,13 @@
       'Other': { bg: 'bg-slate-100 dark:bg-slate-800', text: 'text-slate-700 dark:text-slate-300', bar: 'bg-slate-400' }
     };
 
-    const DEFAULT_EXPENSES = [
-      { id: '1', name: 'Rent', category: 'Housing', type: 'common', planned: 2055, actual: 2055 },
-      { id: '2', name: 'Vodafone broadband', category: 'Housing', type: 'common', planned: 20, actual: 0 },
-      { id: '3', name: 'Fuse Energy (25£ on Revolut)', category: 'Housing', type: 'common', planned: 140, actual: 50 },
-      { id: '4', name: 'ThamesWater (revolut)', category: 'Housing', type: 'common', planned: 90, actual: 90 },
-      { id: '5', name: 'Scooter maintainance (revolut)', category: 'Transport', type: 'personal', planned: 100, actual: 100 },
-      { id: '6', name: 'Insurance (revolut)', category: 'Transport', type: 'personal', planned: 60, actual: 60 },
-      { id: '7', name: 'Fuel (electricity moto) (revolut)', category: 'Transport', type: 'personal', planned: 20, actual: 20 },
-      { id: '8', name: 'Food & House supp.', category: 'Food', type: 'common', planned: 750, actual: 0 },
-      { id: '9', name: 'Work meal', category: 'Food', type: 'personal', planned: 50, actual: 0 },
-      { id: '10', name: 'Dining out', category: 'Food', type: 'common', planned: 200, actual: 200 },
-      { id: '11', name: 'Council tax', category: 'Taxes', type: 'common', planned: 261, actual: 0 },
-      { id: '12', name: 'Flights and traveling', category: 'Savings or Investments', type: 'common', planned: 200, actual: 200 },
-      { id: '13', name: 'Future health (yearly October - Revolut)', category: 'Entertainment', type: 'common', planned: 9, actual: 9 },
-      { id: '14', name: 'Amazon prime (suspended as it is on Mena)', category: 'Entertainment', type: 'personal', planned: 0, actual: 0 },
-      { id: '15', name: 'AppleCare+ - MacBookAir M5 (yearly 16/Mar - Revolut)', category: 'Entertainment', type: 'personal', planned: 7, actual: 7 },
-      { id: '16', name: 'Amazon', category: 'Entertainment', type: 'common', planned: 100, actual: 100 },
-      { id: '17', name: 'Revolut', category: 'Entertainment', type: 'common', planned: 17, actual: 0 },
-      { id: '18', name: 'Spusu mobile', category: 'Entertainment', type: 'personal', planned: 8, actual: 0 },
-      { id: '19', name: 'Specsavers contact lenses', category: 'Entertainment', type: 'personal', planned: 26, actual: 26 },
-      { id: '20', name: 'Google storage + Gemini Pro', category: 'Entertainment', type: 'common', planned: 19, actual: 0 },
-      { id: '21', name: 'Claude code', category: 'Entertainment', type: 'common', planned: 18, actual: 0 },
-      { id: '22', name: 'Crunchyroll', category: 'Entertainment', type: 'personal', planned: 6, actual: 0 },
-      { id: '23', name: 'Giff-Gaff (Mena)', category: 'Entertainment', type: 'mena_only', planned: 10, actual: 0 },
-      { id: '24', name: 'Pret-a-manger subscription', category: 'Entertainment', type: 'common', planned: 5, actual: 0 },
-      { id: '25', name: 'Hp instant ink', category: 'Entertainment', type: 'common', planned: 5, actual: 0 },
-      { id: '26', name: 'Mattress', category: 'Loans', type: 'common', planned: 79, actual: 0, installmentCurrent: 1, installmentTotal: 24 },
-      { id: '27', name: 'Apple MacBook Air M5', category: 'Loans', type: 'personal', planned: 57, actual: 57, installmentCurrent: 1, installmentTotal: 12 },
-      { id: '28', name: "Azzurra's mattress", category: 'Loans', type: 'common', planned: 46, actual: 0, installmentCurrent: 1, installmentTotal: 24 },
-      { id: '29', name: 'Mattresses deposit conto Mena', category: 'Loans', type: 'common', planned: 42, actual: 0, installmentCurrent: 1, installmentTotal: 24 },
-      { id: '30', name: "Azzurra's Childcare", category: 'Personal Care', type: 'common', planned: 235, actual: 235 },
-      { id: '31', name: "Azzurra's pot", category: 'Personal Care', type: 'personal', planned: 100, actual: 100 },
-      { id: '32', name: 'Clothing', category: 'Personal Care', type: 'common', planned: 200, actual: 200 }
-    ];
+    const DEFAULT_EXPENSES = [];
 
     let state = {
-      mySalary: 4612,
-      partnerSalary: 1313,
-      budgetMonth: '2026-12',
-      expenses: DEFAULT_EXPENSES,
+      mySalary: 0,
+      partnerSalary: 0,
+      budgetMonth: new Date().toISOString().slice(0, 7),
+      expenses: [],
       categoryOrder: DEFAULT_CATEGORY_ORDER,
       theme: 'light'
     };
@@ -676,7 +643,7 @@
           state = {
             ...state,
             ...parsed,
-            expenses: Array.isArray(parsed.expenses) && parsed.expenses.length > 0 ? parsed.expenses : DEFAULT_EXPENSES,
+            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
             categoryOrder: Array.isArray(parsed.categoryOrder) && parsed.categoryOrder.length > 0 ? parsed.categoryOrder : DEFAULT_CATEGORY_ORDER
           };
         } else {
