@@ -754,12 +754,25 @@
         scope: DRIVE_SCOPE,
         callback: (resp) => {
           if (resp.error) {
+            console.error('Google OAuth error:', resp);
             showToast(`Google sign-in failed: ${resp.error}`);
+            return;
+          }
+          if (!resp.access_token) {
+            console.warn('Google OAuth returned no access_token:', resp);
+            showToast('Google sign-in returned no access token');
             return;
           }
           driveAccessToken = resp.access_token;
           updateDriveStatusUI();
           onSuccess(driveAccessToken, cfg.folderId);
+        },
+        error_callback: (err) => {
+          console.error('Google OAuth popup error:', err);
+          const msg = err?.type === 'popup_closed'
+            ? 'Sign-in popup was closed before completing'
+            : (err?.message || err?.type || 'Sign-in popup error');
+          showToast(`Google Drive error: ${msg}`);
         }
       });
       driveTokenClient.requestAccessToken({ prompt: 'consent' });
