@@ -531,7 +531,8 @@
           <span id="drive-conn-label" class="text-xs font-medium text-slate-500 dark:text-slate-400">Not connected</span>
           <div class="flex items-center gap-2">
             <button type="button" id="drive-disconnect-btn" onclick="disconnectGoogleDrive()" class="hidden px-3 py-1.5 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40">Disconnect</button>
-            <button type="button" onclick="saveDriveSettingsAndConnect()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm">Save &amp; Connect</button>
+            <button type="button" onclick="saveDriveSettingsAndConnect(true)" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700" title="Best for Android/iOS if popup closes">Redirect Sign-In</button>
+            <button type="button" onclick="saveDriveSettingsAndConnect(false)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm">Save &amp; Connect</button>
           </div>
         </div>
       </div>
@@ -749,36 +750,58 @@
         showToast('Google Identity Services failed to load');
         return;
       }
-      driveTokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: cfg.clientId,
-        scope: DRIVE_SCOPE,
-        callback: (resp) => {
-          if (resp.error) {
-            console.error('Google OAuth error:', resp);
-            showToast(`Google sign-in failed: ${resp.error}`);
-            return;
+      if (!driveTokenClient) {
+        driveTokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: cfg.clientId,
+          scope: DRIVE_SCOPE,
+          callback: (resp) => {
+            if (resp && resp.access_token) {
+              driveAccessToken = resp.access_token;
+              updateDriveStatusUI();
+              onSuccess(driveAccessToken, cfg.folderId);
+            } else {
+              showToast('Google Drive error: ' + (resp?.error || 'No access token returned'));
+            }
+          },
+          error_callback: (err) => {
+            console.error('Google Drive OAuth error:', err);
+            const msg = err?.type === 'popup_closed'
+              ? 'Sign-in popup was closed before completing'
+              : (err?.message || err?.type || 'Authorization failed');
+            showToast('Google Drive error: ' + msg);
           }
-          if (!resp.access_token) {
-            console.warn('Google OAuth returned no access_token:', resp);
-            showToast('Google sign-in returned no access token');
-            return;
-          }
-          driveAccessToken = resp.access_token;
-          updateDriveStatusUI();
-          onSuccess(driveAccessToken, cfg.folderId);
-        },
-        error_callback: (err) => {
-          console.error('Google OAuth popup error:', err);
-          const msg = err?.type === 'popup_closed'
-            ? 'Sign-in popup was closed before completing'
-            : (err?.message || err?.type || 'Sign-in popup error');
-          showToast(`Google Drive error: ${msg}`);
-        }
-      });
-      driveTokenClient.requestAccessToken({ prompt: 'consent' });
+        });
+      }
+      driveTokenClient.requestAccessToken({ prompt: '' });
     }
 
-    function saveDriveSettingsAndConnect() {
+    function startDriveRedirectAuth(clientId) {
+      const redirectUri = window.location.origin + window.location.pathname;
+      const params = new URLSearchParams({
+        client_id: clientId,
+        redirect_uri: redirectUri,
+        response_type: 'token',
+        scope: DRIVE_SCOPE,
+        include_granted_scopes: 'true',
+        prompt: 'select_account'
+      });
+      window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+    }
+
+    function consumeDriveRedirectToken() {
+      if (!window.location.hash || !window.location.hash.includes('access_token=')) return;
+      const hashParams = new URLSearchParams(window.location.hash.slice(1));
+      const token = hashParams.get('access_token');
+      if (token) {
+        driveAccessToken = token;
+        // Clean token from address bar
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        updateDriveStatusUI();
+        showToast('Connected to Google Drive!', 'success');
+      }
+    }
+
+    function saveDriveSettingsAndConnect(useRedirect = false) {
       const clientId = document.getElementById('drive-client-id').value.trim();
       const folderId = document.getElementById('drive-folder-id').value.trim();
       if (!clientId || !folderId) {
@@ -788,6 +811,10 @@
       saveDriveConfig(clientId, folderId);
       driveAccessToken = null;
       driveTokenClient = null;
+      if (useRedirect) {
+        startDriveRedirectAuth(clientId);
+        return;
+      }
       ensureDriveToken(() => {
         closeDriveSettingsModal();
         showToast('Connected to Google Drive!', 'success');
@@ -1057,6 +1084,7 @@
       document.getElementById('my-salary').value = state.mySalary;
       document.getElementById('partner-salary').value = state.partnerSalary;
       document.getElementById('budget-month').value = state.budgetMonth;
+      consumeDriveRedirectToken();
       updateDriveStatusUI();
       render();
     }
